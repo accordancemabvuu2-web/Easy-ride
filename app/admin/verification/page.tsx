@@ -4,6 +4,7 @@ import Button from "@/Components/admin/Button";
 import EmptyState from "@/Components/admin/EmptyState";
 import Panel, { PanelHeader } from "@/Components/admin/Panel";
 import PageHeader from "@/Components/admin/PageHeader";
+import SellerApplicationsPanel from "@/Components/admin/SellerApplicationsPanel";
 import {
   getPendingDealerApplications,
   reviewDealerApplication,
@@ -224,6 +225,7 @@ export default function AdminVerificationPage() {
           ) : null}
         </div>
       )}
+      <SellerApplicationsPanel />
     </div>
   );
 }

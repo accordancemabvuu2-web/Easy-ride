@@ -226,6 +226,15 @@ export function getActiveListings(): Promise<Vehicle[]> {
   });
 }
 
+/** Loads the bounded, mode-specific public inventory used on the landing page. */
+export function getFeaturedListings(type: "buy" | "rent"): Promise<Vehicle[]> {
+  const cacheKey = `${getAccessToken() ?? "anonymous"}:featured:${type}`;
+  return cachedRequest(activeListingsCache, cacheKey, async () => {
+    const response = (await api.get<unknown>(`/vehicles/featured?type=${type}`)) as VehicleListResponse;
+    return recordsFrom(response).map(adaptVehicle);
+  });
+}
+
 export async function getPendingListings(): Promise<Vehicle[]> {
   const listings: Vehicle[] = [];
   let page = 1;

@@ -4,6 +4,7 @@ import DashboardShell from "@/Components/DashboardShell";
 import FavoriteButton from "@/Components/FavoriteButton";
 import RequireAuth from "@/Components/RequireAuth";
 import RoleGuard from "@/Components/RoleGuard";
+import SellerApplicationCard from "@/Components/SellerApplicationCard";
 import { useAuth } from "@/contexts/AuthContext";
 import { useUnreadMessages } from "@/hooks/useUnreadMessages";
 import type { Vehicle } from "@/Types/vehicle";
@@ -77,6 +78,8 @@ function BuyerDashboardContent() {
         <p className="text-sm font-bold uppercase tracking-[0.16em] text-[#08784D]">Customer dashboard</p>
         <h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Good morning, {profile?.name?.trim().split(/\s+/)[0] || "Guest"} <span aria-hidden="true">👋</span></h1>
         <p className="mt-2 text-gray-500">Here&apos;s what&apos;s happening with your vehicles and searches.</p>
+
+        <SellerApplicationCard />
 
         <div className="mt-6 inline-flex rounded-xl border border-[#DCE5DF] bg-white p-1 shadow-sm">
           <Link href="/dashboard/buyer?mode=buy" className="rounded-lg bg-[#08784D] px-6 py-2 text-sm font-bold text-white shadow-sm">Buy</Link>

@@ -107,8 +107,6 @@ export interface AuthContextValue {
   logout: () => Promise<void>;
   refreshProfile: () => Promise<EasyRideUser | null>;
   refreshUser: () => Promise<EasyRideUser | null>;
-  updateAccountRole: (role: "buyer" | "seller", phone?: string) => Promise<void>;
-  activateSeller: () => Promise<void>;
   verifyEmail: (token: string, email?: string) => Promise<void>;
   sendVerificationEmail: () => Promise<void>;
   resendVerification: (email?: string) => Promise<void>;
@@ -466,25 +464,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const activateSeller = useCallback(async () => {
-    const res = await api.post<{ user: BackendUserPayload; accessToken?: string }>("/auth/activate-seller");
-    if (res.success && res.data?.user) {
-      if (res.data.accessToken) {
-        setAccessToken(res.data.accessToken);
-      }
-      await refreshUser();
-    }
-  }, [refreshUser]);
-
-  const updateAccountRole = useCallback(
-    async (role: "buyer" | "seller") => {
-      if (role === "seller") {
-        await activateSeller();
-      }
-    },
-    [activateSeller]
-  );
-
   const verifyEmail = useCallback(
     async (token: string, email?: string) => {
       await api.post("/auth/verify-email", { token, email });
@@ -562,8 +541,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logout,
       refreshProfile: refreshUser,
       refreshUser,
-      updateAccountRole,
-      activateSeller,
       verifyEmail,
       sendVerificationEmail: resendVerification,
       resendVerification,
@@ -588,8 +565,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loginWithGoogle,
       logout,
       refreshUser,
-      updateAccountRole,
-      activateSeller,
       verifyEmail,
       resendVerification,
       forgotPassword,

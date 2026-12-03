@@ -35,16 +35,17 @@ export function isPendingDealerAccount(user: Partial<EasyRideUser> | null | unde
 }
 
 export function isBuyerAccount(user: Partial<EasyRideUser> | null | undefined): boolean {
-  return Boolean(user && !isAdminAccount(user) && user.accountType === "buyer");
+  return Boolean(
+    user &&
+      !isAdminAccount(user) &&
+      (user.accountType === "buyer" ||
+        (user.accountType === "seller" && user.capabilities?.includes("buy"))),
+  );
 }
 
 export function hasSellerAccess(user: Partial<EasyRideUser> | null | undefined): boolean {
   if (!user || isAdminAccount(user) || isPendingDealerAccount(user)) return false;
-  return Boolean(
-    user.accountType === "seller" ||
-      user.capabilities?.includes("sell") ||
-      isApprovedDealer(user),
-  );
+  return Boolean(user.capabilities?.includes("sell") || isApprovedDealer(user));
 }
 
 /** Apply the same account and capability checks used by dashboard route guards. */

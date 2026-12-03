@@ -2,12 +2,11 @@
 
 import { useAuth } from "@/contexts/AuthContext";
 import { hasDashboardAccess, isApprovedDealer } from "@/lib/authNavigation";
-import { Loader2, ShieldAlert, Sparkles, Store } from "lucide-react";
+import { Loader2, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import type { UserRole } from "@/Types/user";
-import toast from "react-hot-toast";
 
 interface RoleGuardProps {
   children: ReactNode;
@@ -25,13 +24,11 @@ export default function RoleGuard({
   const {
     profile,
     loading,
-    activateSeller,
     isSeller,
     isDealer,
     isPendingDealer,
   } = useAuth();
   const [mounted, setMounted] = useState(false);
-  const [activating, setActivating] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -53,19 +50,6 @@ export default function RoleGuard({
   if (!hasAccess) {
     const isSellerUpgrade = allowedRoles.includes("seller") && !isSeller && !isPendingDealer;
     const isDealerUpgrade = allowedRoles.includes("dealer") && !isDealer && !isPendingDealer;
-
-    const handleActivateSeller = async () => {
-      try {
-        setActivating(true);
-        await activateSeller();
-        toast.success("Seller account activated! Welcome to your seller dashboard.");
-      } catch (err: unknown) {
-        const error = err as { message?: string };
-        toast.error(error.message || "Failed to activate seller capability.");
-      } finally {
-        setActivating(false);
-      }
-    };
 
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#F8F9FA] px-4 py-12">
@@ -95,28 +79,16 @@ export default function RoleGuard({
 
           {isSellerUpgrade && (
             <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 text-left">
-              <div className="flex items-center gap-2 font-bold text-[#0B5D3B]">
-                <Store size={18} /> Want to sell on Easy Ride?
-              </div>
+              <div className="font-bold text-[#0B5D3B]">Want to sell on Easy Ride?</div>
               <p className="mt-1 text-xs text-gray-600">
-                You can activate selling capabilities on your existing account with one click.
+                Submit a seller application from your buyer dashboard. Seller access is enabled after admin approval.
               </p>
-              <button
-                type="button"
-                onClick={handleActivateSeller}
-                disabled={activating}
+              <Link
+                href="/dashboard/buyer#seller-application"
                 className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[#0B5D3B] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#084B30] disabled:opacity-60"
               >
-                {activating ? (
-                  <>
-                    <Loader2 className="animate-spin" size={14} /> Activating...
-                  </>
-                ) : (
-                  <>
-                    <Sparkles size={14} /> Activate Seller Capabilities
-                  </>
-                )}
-              </button>
+                Go to buyer dashboard
+              </Link>
             </div>
           )}
 

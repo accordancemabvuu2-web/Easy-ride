@@ -25,7 +25,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 type ListingMode = "buy" | "rent";
 
@@ -77,7 +77,6 @@ export default function LandingPage() {
   const [loadingVehicles, setLoadingVehicles] = useState(true);
   const [vehicleLoadError, setVehicleLoadError] = useState<string | null>(null);
   const [vehicleLoadAttempt, setVehicleLoadAttempt] = useState(0);
-  const heroVideoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     const updateScrolled = () => setScrolled(window.scrollY > 24);
@@ -90,8 +89,9 @@ export default function LandingPage() {
     let active = true;
     setLoadingVehicles(true);
     setVehicleLoadError(null);
+    setVehicles([]);
     import("@/services/listingService")
-      .then(({ getActiveListings }) => getActiveListings())
+      .then(({ getFeaturedListings }) => getFeaturedListings(mode))
       .then((listings) => {
         if (active) setVehicles(listings.filter((listing) => listing.status === "active"));
       })
@@ -107,28 +107,7 @@ export default function LandingPage() {
         if (active) setLoadingVehicles(false);
       });
     return () => { active = false; };
-  }, [vehicleLoadAttempt]);
-
-  useEffect(() => {
-    const video = heroVideoRef.current;
-    if (!video) return;
-
-    const attemptPlayback = () => {
-      if (!video.paused) return;
-      void video.play().catch((error: unknown) => {
-        console.warn("Hero video autoplay was blocked:", error);
-      });
-    };
-
-    video.addEventListener("loadeddata", attemptPlayback);
-    video.addEventListener("canplay", attemptPlayback);
-    attemptPlayback();
-
-    return () => {
-      video.removeEventListener("loadeddata", attemptPlayback);
-      video.removeEventListener("canplay", attemptPlayback);
-    };
-  }, []);
+  }, [mode, vehicleLoadAttempt]);
 
   const makes = useMemo(() => ["Any Make", ...new Set(vehicles.map((vehicle) => vehicle.make).sort())], [vehicles]);
   const models = useMemo(() => ["Any Model", ...new Set(vehicles.filter((vehicle) => make === "Any Make" || vehicle.make === make).map((vehicle) => vehicle.model).sort())], [make, vehicles]);
@@ -186,11 +165,11 @@ export default function LandingPage() {
 
       <section id="home" className="relative isolate w-full overflow-hidden bg-[#06110f] text-white">
         <video
-          ref={heroVideoRef}
           autoPlay
           loop
           muted
           playsInline
+          poster="/images/easy-ride-hero.svg"
           aria-hidden="true"
           className="absolute inset-0 z-0 h-full w-full object-cover object-[62%_58%]"
         >

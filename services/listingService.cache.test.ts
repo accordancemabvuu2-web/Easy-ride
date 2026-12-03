@@ -66,6 +66,35 @@ describe("public listing request cache", () => {
     expect(apiMocks.get).toHaveBeenNthCalledWith(2, "/vehicles?page=2&pageSize=20&sort=newest");
   });
 
+  it("uses a bounded featured endpoint per landing-page mode and deduplicates concurrent requests", async () => {
+    apiMocks.get.mockResolvedValue({
+      success: true,
+      data: [{
+        _id: "vehicle-featured",
+        make: "Toyota",
+        model: "Corolla",
+        year: 2022,
+        listingType: "sale",
+        moderationStatus: "published",
+        availabilityStatus: "available",
+      }],
+      meta: { limit: 12, type: "buy" },
+    });
+    const { getFeaturedListings } = await import("@/services/listingService");
+
+    const [first, duplicate] = await Promise.all([
+      getFeaturedListings("buy"),
+      getFeaturedListings("buy"),
+    ]);
+    await getFeaturedListings("rent");
+
+    expect(first).toEqual(duplicate);
+    expect(first[0]).toMatchObject({ id: "vehicle-featured", status: "active" });
+    expect(apiMocks.get).toHaveBeenCalledTimes(2);
+    expect(apiMocks.get).toHaveBeenNthCalledWith(1, "/vehicles/featured?type=buy");
+    expect(apiMocks.get).toHaveBeenNthCalledWith(2, "/vehicles/featured?type=rent");
+  });
+
   it("does not cache or retry failed listing requests", async () => {
     apiMocks.get
       .mockRejectedValueOnce(new Error("RATE_LIMIT_EXCEEDED"))
